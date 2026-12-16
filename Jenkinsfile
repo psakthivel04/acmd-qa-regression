@@ -16,7 +16,7 @@ pipeline {
     // Local testing only: SMART_TESTS_ENABLED is set by the plugin for multibranch GitHub jobs, so a
     // plain Pipeline job never gets it. Tick this to run the Smart Tests path anyway.
     booleanParam(name: 'FORCE_SMART_TESTS', defaultValue: false, description: 'Run the Smart Tests path even when SMART_TESTS_ENABLED is not true (local testing)')
-    string(name: 'SMART_TESTS_BASE_URL', defaultValue: 'http://localhost:8091', description: 'Smart Tests endpoint (local testing)')
+    string(name: 'SMART_TESTS_BASE_URL', defaultValue: 'http://localhost:8090', description: 'Smart Tests endpoint (local testing)')
   }
   environment {
     // The CLI and pytest both come from this virtualenv. subset shells out to `pytest`, so the
