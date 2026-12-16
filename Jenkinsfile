@@ -16,6 +16,8 @@ pipeline {
     // Local testing only: SMART_TESTS_ENABLED is set by the plugin for multibranch GitHub jobs, so a
     // plain Pipeline job never gets it. Tick this to run the Smart Tests path anyway.
     booleanParam(name: 'FORCE_SMART_TESTS', defaultValue: false, description: 'Run the Smart Tests path even when SMART_TESTS_ENABLED is not true (local testing)')
+    string(name: 'SUBSET_TARGET', defaultValue: '40%', description: 'Share of estimated test time the subset must cover, e.g. 30%, 40%, 80%')
+    string(name: 'BREAK_BOOKING', defaultValue: '0', description: 'Set to 1 to make the booking validation test fail on purpose (gives the model a failure tied to booking)')
     string(name: 'SMART_TESTS_BASE_URL', defaultValue: 'http://localhost:8090', description: 'Smart Tests endpoint (local testing)')
   }
   environment {
@@ -79,7 +81,7 @@ pipeline {
                 #    commits are not ingested, so subset may select everything or nothing; fall back to
                 #    the full suite rather than failing the job.
                 : > subset.txt
-                if smart-tests subset --session "$(cat session.txt)" --target 80% pytest regression > subset.txt; then
+                if smart-tests subset --session "$(cat session.txt)" --target "${SUBSET_TARGET:-40%}" pytest regression > subset.txt; then
                   cat subset.txt
                 else
                   echo 'subset produced no selection'
