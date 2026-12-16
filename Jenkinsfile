@@ -78,12 +78,21 @@ pipeline {
                 # 4. choose tests from the changes inside the deployed versions. Locally the component
                 #    commits are not ingested, so subset may select everything or nothing; fall back to
                 #    the full suite rather than failing the job.
+                : > subset.txt
                 if smart-tests subset --session "$(cat session.txt)" --target 80% pytest regression > subset.txt; then
                   cat subset.txt
                 else
                   echo 'subset produced no selection'
+                  : > subset.txt
                 fi
-                python3 -m pytest regression --junitxml=TEST-regression.xml || true
+                # Run only the selected tests; with no selection, run the whole suite.
+                if [ -s subset.txt ]; then
+                  echo "Running $(wc -l < subset.txt | tr -d ' ') selected tests"
+                  python3 -m pytest $(cat subset.txt) --junitxml=TEST-regression.xml || true
+                else
+                  echo 'Running the full suite'
+                  python3 -m pytest regression --junitxml=TEST-regression.xml || true
+                fi
               '''
             }
           }
